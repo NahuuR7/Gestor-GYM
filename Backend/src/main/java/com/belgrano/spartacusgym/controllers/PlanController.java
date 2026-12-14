@@ -1,8 +1,8 @@
 package com.belgrano.spartacusgym.controllers;
 
-import com.belgrano.spartacusgym.models.Plan;
+import com.belgrano.spartacusgym.dto.PlanDTO;
 import com.belgrano.spartacusgym.services.PlanService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,29 +14,30 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class PlanController {
 
-    @Autowired
-    private PlanService planService;
+    private final PlanService planService;
 
-    // A diferencia de los miembros, los planes no necesitan paginación porque suelen ser pocos (5 a 10)
+    public PlanController(PlanService planService) {
+        this.planService = planService;
+    }
+
     @GetMapping
-    public List<Plan> obtenerPlanes() {
-        return planService.obtenerTodos();
+    public ResponseEntity<List<PlanDTO>> obtenerPlanes() {
+        return ResponseEntity.ok(planService.obtenerTodos());
     }
 
     @PostMapping
-    public ResponseEntity<Plan> crearPlan(@RequestBody Plan plan) {
-        return new ResponseEntity<>(planService.guardarPlan(plan), HttpStatus.CREATED);
+    public ResponseEntity<PlanDTO> crearPlan(@Valid @RequestBody PlanDTO planDTO) {
+        return new ResponseEntity<>(planService.guardarPlan(planDTO), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Plan> actualizarPlan(@PathVariable("id") Long id, @RequestBody Plan plan) {
-        plan.setId(id);
-        return new ResponseEntity<>(planService.guardarPlan(plan), HttpStatus.OK);
+    public ResponseEntity<PlanDTO> actualizarPlan(@PathVariable("id") Long id, @Valid @RequestBody PlanDTO planDTO) {
+        return ResponseEntity.ok(planService.actualizarPlan(id, planDTO));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarPlan(@PathVariable("id") Long id) {
         planService.eliminarPlan(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 }

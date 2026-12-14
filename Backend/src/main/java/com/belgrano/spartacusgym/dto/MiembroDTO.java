@@ -1,26 +1,36 @@
 package com.belgrano.spartacusgym.dto;
 
-import com.belgrano.spartacusgym.models.Plan;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public class MiembroDTO {
 
     private Long id;
+
+    @NotBlank(message = "El DNI es obligatorio")
     private String dni;
+
+    @NotBlank(message = "El nombre es obligatorio")
     private String nombre;
+
+    @NotBlank(message = "El apellido es obligatorio")
     private String apellido;
+
+    @NotNull(message = "La edad es obligatoria")
+    @Min(value = 1, message = "La edad debe ser mayor a 0")
     private Integer edad;
+
+    @NotBlank(message = "El turno es obligatorio")
     private String turno;
-    private Plan plan;
+
+    private PlanDTO plan;
     private String metodoPago;
-    
-    // LÓGICA DE VENCIMIENTO
     private LocalDate fechaVencimiento;
 
     public MiembroDTO() {
     }
-
-    // --- Getters y Setters ---
 
     public Long getId() {
         return id;
@@ -70,11 +80,11 @@ public class MiembroDTO {
         this.turno = turno;
     }
 
-    public Plan getPlan() {
+    public PlanDTO getPlan() {
         return plan;
     }
 
-    public void setPlan(Plan plan) {
+    public void setPlan(PlanDTO plan) {
         this.plan = plan;
     }
 

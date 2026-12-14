@@ -1,9 +1,8 @@
 package com.belgrano.spartacusgym.controllers;
 
 import com.belgrano.spartacusgym.dto.MiembroDTO;
-import com.belgrano.spartacusgym.models.Miembro;
 import com.belgrano.spartacusgym.services.MiembroService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -11,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,8 +18,11 @@ import java.util.Map;
 @RequestMapping("/api/miembros")
 public class MiembroController {
 
-    @Autowired
-    private MiembroService miembroService;
+    private final MiembroService miembroService;
+
+    public MiembroController(MiembroService miembroService) {
+        this.miembroService = miembroService;
+    }
 
     @GetMapping
     public Page<MiembroDTO> obtenerMiembros(
@@ -29,7 +30,7 @@ public class MiembroController {
             @RequestParam(name = "busqueda", defaultValue = "") String busqueda,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "5") int size) {
-            
+
         Pageable pageable = PageRequest.of(page, size);
         return miembroService.obtenerPaginados(turno, busqueda, pageable);
     }
@@ -38,10 +39,7 @@ public class MiembroController {
     public Map<String, Long> obtenerEstadisticas() {
         Map<String, Long> stats = new HashMap<>();
         stats.put("total", miembroService.contarTotal());
-        
-        // AHORA MANDAMOS EL NÚMERO REAL DE ACTIVOS
-        stats.put("activos", miembroService.contarActivos()); 
-        
+        stats.put("activos", miembroService.contarActivos());
         stats.put("manana", miembroService.contarPorTurno("MANANA"));
         stats.put("tarde", miembroService.contarPorTurno("TARDE"));
         stats.put("noche", miembroService.contarPorTurno("NOCHE"));
@@ -49,19 +47,18 @@ public class MiembroController {
     }
 
     @PostMapping
-    public ResponseEntity<MiembroDTO> guardarMiembro(@Valid @RequestBody Miembro miembro) {
-        return new ResponseEntity<>(miembroService.guardarMiembro(miembro), HttpStatus.CREATED);
+    public ResponseEntity<MiembroDTO> guardarMiembro(@Valid @RequestBody MiembroDTO miembroDTO) {
+        return new ResponseEntity<>(miembroService.guardarMiembro(miembroDTO), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MiembroDTO> actualizarMiembro(@PathVariable(name = "id") Long id, @Valid @RequestBody Miembro miembro) {
-        miembro.setId(id);
-        return new ResponseEntity<>(miembroService.guardarMiembro(miembro), HttpStatus.OK);
+    public ResponseEntity<MiembroDTO> actualizarMiembro(@PathVariable(name = "id") Long id, @Valid @RequestBody MiembroDTO miembroDTO) {
+        return ResponseEntity.ok(miembroService.actualizarMiembro(id, miembroDTO));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarMiembro(@PathVariable(name = "id") Long id) {
         miembroService.eliminarMiembro(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 }
